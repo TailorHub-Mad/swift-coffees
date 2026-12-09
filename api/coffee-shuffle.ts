@@ -13,13 +13,8 @@ const CRON_SECRET = process.env.CRON_SECRET;
 const TRIGGER_HOUR = 12;
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Verify cron secret for security
-  if (req.headers.authorization !== `Bearer ${CRON_SECRET}`) {
-    console.log('Authorization failed:', {
-      received: req.headers.authorization,
-      expected: `Bearer ${CRON_SECRET}`,
-      cronSecretExists: !!CRON_SECRET
-    });
+  // Fail closed on missing configuration; never log authorization values.
+  if (!CRON_SECRET?.trim() || req.headers.authorization !== `Bearer ${CRON_SECRET}`) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
